@@ -155,8 +155,9 @@ async def ui_strings(payload: UiRequest):
     return UiResult(strings=await guarded(translate_ui, payload.strings, lang), source="ai")
 
 
-app.mount(
-    "/",
-    StaticFiles(directory=Path(__file__).resolve().parent.parent / "static", html=True),
-    name="static",
-)
+if not os.getenv("VERCEL"):
+    app.mount(
+        "/",
+        StaticFiles(directory=Path(__file__).resolve().parent.parent / "public", html=True),
+        name="static",
+    )

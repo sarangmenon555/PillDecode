@@ -1,9 +1,3 @@
----
-title: PillDecode
-sdk: docker
-app_port: 7860
----
-
 # PillDecode
 
 A web app that lets a person photograph a medicine strip, blister pack or box and get a plain-language explanation in English, Hindi, Marathi, Malayalam, Tamil, Telugu or Bengali: what the medicine is commonly used for, how it is printed to be taken, cautions, expiry status, and a reminder schedule.
@@ -27,17 +21,6 @@ Intended users: elderly people, caregivers, and anyone who struggles with small 
 - Today view with dose check-off and progress, WhatsApp share and copy of the schedule
 - Reminder calendar file, printable summary, adjustable text size, light and dark themes
 - Photos are re-encoded in the browser, which removes location and camera data; the server also strips JPEG and PNG metadata and verifies uploads by file signature
-- Per-IP and global rate limits that protect the free AI quota
-
-## Free to build and run
-
-- AI: Google Gemini API free tier. Create a key at https://aistudio.google.com/apikey, no billing needed.
-- Hosting: Hugging Face Spaces (Docker, free CPU) or your own PC.
-- Everything else is open source: FastAPI, plain HTML and JavaScript.
-
-Free-tier limits and model names change without notice. The app tries each model listed in GEMINI_MODELS in order and moves on when one is out of quota or unavailable. Check https://aistudio.google.com/rate-limit and update the list if a model name stops working.
-
-Without a key the app runs in demo mode with a sample result in English and Hindi. The other languages need a key, because their interface text is translated by the AI once per language and then cached in the browser.
 
 ## API
 

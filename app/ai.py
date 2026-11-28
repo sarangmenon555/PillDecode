@@ -287,7 +287,7 @@ Rules:
 - Do not add or remove keys.
 Respond with a single JSON object and nothing else."""
 
-CACHE_DIR = Path(__file__).resolve().parent.parent / "cache"
+CACHE_DIR = Path(os.getenv("CACHE_DIR") or ("/tmp/pilldecode-cache" if os.getenv("VERCEL") else Path(__file__).resolve().parent.parent / "cache"))
 UI_CACHE = {}
 
 
