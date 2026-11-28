@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b5d56">
+<title>PillDecode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Noto+Sans+Devanagari:wght@400;700;800&family=Noto+Sans+Malayalam:wght@400;700&family=Noto+Sans+Tamil:wght@400;700&family=Noto+Sans+Telugu:wght@400;700&family=Noto+Sans+Bengali:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f5;--paper:#fff;--ink:#0f1b2d;--muted:#52627a;--line:#cbd3df;--hero:#1b3fb0;--blue:#1f4fd8;--pill:#ffc93c;--pillbase:#b88a00;--foil:#d5dbe4;--foil2:#f5f7fa;--good:#0b7a4b;--goodbg:#ddf3e8;--warn:#7a4300;--warnbg:#fff0d1;--bad:#b42318;--badbg:#fde4e1;--display:"Bricolage Grotesque","Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Bengali","Nirmala UI",system-ui,sans-serif;--body:"Atkinson Hyperlegible","Noto Sans Devanagari","Noto Sans Malayalam","Noto Sans Tamil","Noto Sans Telugu","Noto Sans Bengali","Nirmala UI","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--paper:#121b2e;--ink:#eaf0fa;--muted:#9aa9c2;--line:#2a3853;--hero:#14295e;--blue:#7da2ff;--foil:#1d2942;--foil2:#16213a;--good:#6fe3a8;--goodbg:#10301f;--warn:#f5c57c;--warnbg:#2b2113;--bad:#ff9c92;--badbg:#37171a}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{font-size:17px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 var(--body)}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.02em;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.hero{padding-top:14px}
+.herobox{background:var(--hero);color:#fff;border-radius:28px;padding:20px 22px 28px;overflow:hidden}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font:800 1.4rem var(--display);letter-spacing:-.03em}
+.brand span{color:var(--pill)}
+.ctl{display:flex;gap:10px;flex-wrap:wrap}
+.seg{display:flex;border:2px solid rgba(255,255,255,.7);border-radius:12px;overflow:hidden}
+.seg button{background:transparent;color:#fff;border:0;border-radius:0;box-shadow:none;padding:.35rem .85rem;font-weight:700}
+.seg button[aria-pressed=true]{background:#fff;color:#14295e}
+.seg button:hover{transform:none}
+.hero-grid{display:grid;gap:26px;align-items:center;margin-top:26px}
+@media (min-width:720px){.hero-grid{grid-template-columns:1.25fr 1fr}}
+.herobox h1{font-size:clamp(2.1rem,7.5vw,3.3rem);line-height:1.05;font-weight:800;margin-bottom:12px}
+.herobox p{margin:0;max-width:42ch;opacity:.92;font-size:1.08rem}
+.steps{display:flex;flex-direction:column;gap:4px;margin:18px 0 0;padding:0;list-style:none;counter-reset:s;font-weight:700}
+.steps li{counter-increment:s}
+.steps li::before{content:counter(s);display:inline-block;width:1.7em;color:var(--pill);font-family:var(--display);font-weight:800}
+.strip{display:flex;gap:14px;background:#e9edf4;padding:16px;border-radius:22px;transform:rotate(-2.5deg);max-width:440px;justify-self:center;width:100%}
+.strip i{flex:1;aspect-ratio:1;border-radius:50%;background:#c3ccda;box-shadow:inset 0 4px 7px rgba(15,27,45,.32);position:relative}
+.strip i::after{content:"";position:absolute;inset:20%;border-radius:50%;background:var(--pill);box-shadow:inset -4px -4px 0 rgba(0,0,0,.14)}
+.strip i:nth-child(3)::after{display:none}
+button,.btn{font:700 1rem var(--body);padding:.75rem 1.2rem;border-radius:14px;border:2px solid #0f1b2d;background:var(--pill);color:#0f1b2d;cursor:pointer;text-align:center;position:relative;display:inline-block;box-shadow:0 4px 0 var(--pillbase);transition:transform .1s,box-shadow .1s}
+button:active,.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--pillbase)}
+button.alt,.btn.alt{background:transparent;color:var(--ink);border-color:var(--ink);box-shadow:none}
+button.alt:active,.btn.alt:active{transform:none;background:var(--line)}
+button:disabled{opacity:.55;cursor:default;box-shadow:none;transform:none}
+button:focus-visible,.btn:focus-within,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.drop{background:var(--paper);border:2px dashed var(--ink);border-radius:22px;padding:22px;margin:20px 0}
+.drop.over{background:var(--goodbg);border-style:solid}
+.drop h2{font-size:1.5rem;margin-bottom:4px}
+.drop>p{margin:0 0 16px;color:var(--muted)}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0}
+.scan{font-size:1.2rem;padding:1rem 1.8rem}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+#preview{display:block;max-width:100%;max-height:230px;margin:0 0 16px;border-radius:14px;border:2px solid var(--ink)}
+.tiles{margin:8px 0 24px}
+.tile{padding:14px 0;border-top:2px solid var(--line)}
+.tile b{display:block;font:700 1.1rem var(--display)}
+.tile span{color:var(--muted)}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:18px;margin:0 0 18px;overflow:hidden}
+.card>:not(.head){margin-left:18px;margin-right:18px}
+.card::after{content:"";display:block;height:16px}
+.head{background:var(--hero);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.head h2,.head h3{color:#fff;font-size:1.3rem;margin:0}
+h2 .str{display:inline-block;margin-left:8px;font:700 .85rem var(--body);padding:2px 10px;border-radius:99px;background:var(--pill);color:#0f1b2d;vertical-align:middle}
+h3{font-size:1.05rem;margin:14px 0 6px}
+.f{margin:10px 0}
+.f small{display:block;font-size:.85rem;font-weight:700;color:var(--muted)}
+.f span{font-size:1.05rem}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:.8rem;font-weight:700;padding:2px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;background:var(--paper);color:var(--ink)}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.high,.pill.ok{color:var(--good);background:var(--goodbg)}
+.pill.medium,.pill.soon,.pill.moderate{color:var(--warn);background:var(--warnbg)}
+.pill.low,.pill.expired{color:var(--bad);background:var(--badbg)}
+.day{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:var(--foil);border-radius:16px;padding:12px 8px;margin-top:14px;margin-bottom:4px}
+.day span{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:.85rem;font-weight:700;color:var(--muted);text-align:center}
+.day span::before{content:"";width:46px;height:46px;border-radius:50%;background:var(--foil2);box-shadow:inset 0 4px 7px rgba(15,27,45,.3)}
+.day span.on{color:var(--ink)}
+.day span.on::before{background:radial-gradient(circle,var(--pill) 0 46%,transparent 48%),var(--foil2)}
+.card ul{margin:4px 0 0;padding-left:20px}
+.card li::marker{color:var(--bad)}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.bar button,.ask button,.item button{padding:.5rem 1rem}
+details{margin-top:14px;border-top:2px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:700;color:var(--blue)}
+.ask{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.ask input{flex:1;min-width:170px;font:inherit;padding:.6rem .8rem;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.ask p{flex-basis:100%;margin:0}
+.banner{padding:12px 16px;border-radius:12px;margin:12px 0;border-left:6px solid currentColor}
+.warn{background:var(--warnbg);color:var(--warn)}
+.muted{color:var(--muted)}
+.foot{margin:28px 0 0;background:transparent;font-size:.92rem}
+#status{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:40;max-width:92vw;background:var(--ink);color:var(--bg);padding:.6rem 1.1rem;border-radius:12px;font-weight:700;margin:0}
+#status:empty{display:none}
+#status.error{background:var(--bad);color:#fff}
+.skel{height:150px;border-radius:18px;margin-bottom:16px;background:var(--line);animation:blink 1s infinite alternate}
+.panel>h2{font-size:1.7rem;margin:22px 0 8px}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;margin:8px 0;background:var(--paper);border:2px solid var(--line);border-radius:14px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+ol.q{padding-left:22px}
+.progress{height:20px;border:2px solid var(--ink);border-radius:99px;background:var(--paper);overflow:hidden;margin:12px 0 6px}
+.progress span{display:block;height:100%;background:var(--pill);transition:width .35s}
+.dose{display:flex;gap:16px;align-items:center;padding:12px 16px;background:var(--paper);border:2px solid var(--line);border-radius:16px;margin:8px 0;min-height:64px;cursor:pointer;font-size:1.1rem;font-weight:700}
+.dose input{appearance:none;-webkit-appearance:none;flex:none;width:46px;height:46px;margin:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle,var(--pill) 0 46%,transparent 48%),var(--foil2);box-shadow:inset 0 4px 7px rgba(15,27,45,.3);transition:transform .1s}
+.dose input:active{transform:scale(.9)}
+.dose input:checked{background:var(--foil2)}
+.dose:has(input:checked) span{color:var(--muted);text-decoration:line-through}
+main{padding-bottom:120px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:var(--paper);border-top:2px solid var(--ink)}
+.tabs button{flex:1;border:0;border-radius:0;background:transparent;color:var(--muted);box-shadow:none;padding:1rem .4rem calc(1rem + env(safe-area-inset-bottom));font-size:1.05rem}
+.tabs button:active{transform:none}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--paper)}
+@keyframes blink{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff;color:#000}.hero,.tabs,.drop,.actions,.bar,details,#status,#p-meds,#p-today,#preview,#intro{display:none}.card{break-inside:avoid}}
+.langsel{font:700 1rem var(--body);padding:.4rem .7rem;border-radius:12px;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff}
+.langsel option{color:#0f1b2d;background:#fff}
+.hint{background:var(--goodbg);color:var(--good)}
+.small{font-size:.88rem;margin:10px 0 0}
+.edit{margin:12px 0}
+.ef{display:block;margin:8px 0}
+.ef span{display:block;font-weight:700;color:var(--muted);font-size:.85rem}
+.ef input{width:100%;font:inherit;padding:.5rem .7rem;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.slots{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:6px 0}
+.slot{display:flex;gap:8px;align-items:center;padding:6px 10px;border:2px solid var(--line);border-radius:10px}
+.item{flex-wrap:wrap}
+.item .info{flex:1;min-width:180px}
+.item .edit{flex-basis:100%}
+.refill{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.refill input{width:7.5rem;font:inherit;padding:.4rem .6rem;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.refill button{padding:.4rem .9rem}
+#sheet{display:none}
+@media print{body.sheet-mode .hero,body.sheet-mode main,body.sheet-mode .tabs,body.sheet-mode #status{display:none}body.sheet-mode #sheet{display:block;font-family:Arial,sans-serif;color:#000}#sheet h1{font-size:20pt;margin:0 0 4pt}#sheet h2{font-size:14pt;margin:14pt 0 4pt}#sheet table{width:100%;border-collapse:collapse;margin:10pt 0;font-size:10.5pt}#sheet th,#sheet td{border:1px solid #000;padding:5pt;text-align:left;vertical-align:top}.sheet-warn{border-left:4pt solid #000;padding-left:6pt}.sheet-note{font-size:9pt;margin-top:14pt}}
+</style>
+</head>
+<body>
+<header class="wrap hero"><div class="herobox">
+<div class="top">
+<div class="brand">Pill<span>Decode</span></div>
+<div class="ctl">
+<select id="lang" class="langsel" aria-label="Language"></select>
+<div class="seg" role="group" aria-label="Text size"><button id="sm" aria-label="Decrease text size">A-</button><button id="lg" aria-label="Increase text size">A+</button></div>
+</div>
+</div>
+<div class="hero-grid">
+<div>
+<h1 data-t="headline"></h1>
+<p data-t="tagline"></p>
+<ol class="steps"><li data-t="s1"></li><li data-t="s2"></li><li data-t="s3"></li></ol>
+</div>
+<div class="strip" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+</div>
+</div></header>
+<main class="wrap">
+<p id="status" role="status" aria-live="polite"></p>
+<section id="p-scan" role="tabpanel">
+<div class="drop" id="drop">
+<h2 data-t="dropTitle"></h2>
+<p data-t="drop"></p>
+<img id="preview" alt="" hidden>
+<div class="actions">
+<label class="btn scan"><span data-t="camera"></span><input id="cam" type="file" accept="image/*" capture="environment"></label>
+<label class="btn alt"><span data-t="choose"></span><input id="pick" type="file" accept="image/*"></label>
+<button class="alt" id="sample" data-t="sample"></button>
+</div>
+<p class="muted small" data-t="privacy"></p>
+</div>
+<div id="out"></div>
+<div class="tiles" id="intro">
+<div class="tile"><b data-t="f1t"></b><span data-t="f1d"></span></div>
+<div class="tile"><b data-t="f2t"></b><span data-t="f2d"></span></div>
+<div class="tile"><b data-t="f3t"></b><span data-t="f3d"></span></div>
+</div>
+</section>
+<section id="p-meds" role="tabpanel" class="panel" hidden></section>
+<section id="p-today" role="tabpanel" class="panel" hidden></section>
+<p class="banner warn foot" data-t="disclaimer"></p>
+</main>
+<nav class="tabs" role="tablist">
+<button role="tab" id="t-scan" aria-selected="true" data-t="tab_scan"></button>
+<button role="tab" id="t-meds" aria-selected="false" data-t="tab_meds"></button>
+<button role="tab" id="t-today" aria-selected="false" data-t="tab_today"></button>
+</nav>
+<div id="sheet"></div>
+<script>
+const T={
+en:{reviewhint:"Please check these details against your packet. Use Edit to correct anything that is wrong.",edit:"Edit",editsave:"Save changes",editcancel:"Cancel",f_name:"Medicine name",f_strength:"Strength",f_expiry:"Expiry",f_how:"How to take",f_when:"When to take",edited:"Edited by you",dupwarn:"{a} and {b} share the same ingredient ({c}). Taking both may mean a double dose. Ask your pharmacist.",dupnote:"Saved. This shares an ingredient with another saved medicine. See My medicines.",privacy:"Photos are cleaned of location and camera data on your device before they are sent.",imgfail:"This photo could not be processed. Please try a JPEG or PNG photo.",leftlabel:"Tablets left",leftsave:"Update",daysleft:"About {a} days left",refillsoon:"Refill soon",noleft:"Enter the tablets you have left to track refills.",setsched:"Add a schedule to estimate days left.",docvisit:"Doctor visit summary",sheet_title:"My medicines: summary for my doctor",sheet_date:"Prepared on",sheet_q:"Questions to ask",sheet_note:"Prepared from medicine packaging and the person's own edits. This is not medical advice.",uitrans:"Translating the interface...",headline:"Know your medicine before you take it",s1:"Snap the strip",s2:"Read it in plain words",s3:"Never miss a dose",dropTitle:"Scan a medicine strip",f1t:"Plain words",f1d:"What it is for, how to take it and what to watch out for.",f2t:"English and Hindi",f2d:"Switch language at any time. Results are rewritten, not just relabelled.",f3t:"Reminders you can use",f3d:"Tick off each dose on your Today list and add reminders to your calendar.",tagline:"Understand your medicines in seconds",tab_scan:"Scan",tab_meds:"My medicines",tab_today:"Today",drop:"Drop a photo of a strip or box here, or use the buttons.",camera:"Take a photo",choose:"Choose a photo",sample:"Try a sample",loading:"Reading the packaging...",err:"Something went wrong.",net:"Could not reach the server. Check your connection and try again.",notread:"The packaging could not be read. Please retake the photo in good light with the text in focus.",lowconf:"Some text on this packaging was hard to read. Please check every detail against the packet or ask a pharmacist.",generic:"Active ingredient",purpose:"Used for",how:"How to take",expiry:"Expiry",warnings:"Cautions",conf:"Read confidence",morning:"Morning",afternoon:"Afternoon",evening:"Evening",night:"Night",high:"High",medium:"Medium",moderate:"Moderate",low:"Low",expired:"Expired",soon:"Expires soon",ok:"In date",save:"Save to my medicines",saved:"Saved",remove:"Remove",listen:"Read aloud",stop:"Stop",ask:"Ask a question",askph:"For example: can I take this after food?",send:"Ask",speak:"Speak",listening:"Listening...",ics:"Reminders (calendar file)",print:"Print summary",nosched:"None of these medicines has a printed schedule.",mymeds:"My medicines",none:"No saved medicines yet. Scan a strip and save it.",check:"Check interactions",checking:"Checking...",nointer:"No known interactions were found among these medicines. This does not guarantee safety; confirm with your pharmacist.",needtwo:"Save at least two different medicines to check interactions.",docq:"Questions for my doctor",docqt:"Questions to ask your doctor or pharmacist",share:"Share on WhatsApp",copy:"Copy schedule",copied:"Copied to clipboard",today:"Today's doses",nodoses:"Save medicines that have a printed schedule to see today's doses here.",progress:"{a} of {b} doses taken",demo:"This is a sample result because the AI service is not configured or you chose the sample.",disclaimer:"This tool only explains what is printed on the packaging. It does not give medical advice. Always follow your doctor's or pharmacist's instructions."},
+hi:{reviewhint:"कृपया इन जानकारियों को अपने पैकेट से मिलाएँ। कुछ गलत हो तो सुधारने के लिए बदलें दबाएँ।",edit:"बदलें",editsave:"बदलाव सहेजें",editcancel:"रद्द करें",f_name:"दवा का नाम",f_strength:"मात्रा (स्ट्रेंथ)",f_expiry:"समाप्ति तिथि",f_how:"कैसे लें",f_when:"कब लें",edited:"आपने बदला",dupwarn:"{a} और {b} में एक ही घटक ({c}) है। दोनों लेने से खुराक दोगुनी हो सकती है। अपने फ़ार्मासिस्ट से पूछें।",dupnote:"सहेज ली गई। इसमें एक अन्य सहेजी दवा जैसा ही घटक है। मेरी दवाएँ देखें।",privacy:"फ़ोटो भेजने से पहले आपके डिवाइस पर ही उसमें से लोकेशन और कैमरा की जानकारी हटा दी जाती है।",imgfail:"यह फ़ोटो प्रोसेस नहीं हो सकी। कृपया JPEG या PNG फ़ोटो आज़माएँ।",leftlabel:"बची हुई गोलियाँ",leftsave:"अपडेट",daysleft:"लगभग {a} दिन बचे हैं",refillsoon:"जल्द दोबारा लें",noleft:"रिफ़िल ट्रैक करने के लिए बची हुई गोलियाँ लिखें।",setsched:"बचे दिनों का अनुमान लगाने के लिए समय-सारणी जोड़ें।",docvisit:"डॉक्टर के लिए सारांश",sheet_title:"मेरी दवाएँ: डॉक्टर के लिए सारांश",sheet_date:"तैयार करने की तिथि",sheet_q:"पूछने के सवाल",sheet_note:"यह दवा के पैकेट और व्यक्ति के अपने बदलावों से तैयार किया गया है। यह चिकित्सकीय सलाह नहीं है।",uitrans:"इंटरफ़ेस का अनुवाद हो रहा है...",headline:"दवा लेने से पहले उसे जानें",s1:"स्ट्रिप की फ़ोटो लें",s2:"सरल शब्दों में पढ़ें",s3:"कोई खुराक न छूटे",dropTitle:"दवा की स्ट्रिप स्कैन करें",f1t:"सरल शब्दों में",f1d:"यह किसलिए है, कैसे लेनी है और किन बातों का ध्यान रखना है।",f2t:"हिन्दी और अंग्रेज़ी",f2d:"भाषा कभी भी बदलें। नतीजे नए सिरे से लिखे जाते हैं, केवल लेबल नहीं बदलते।",f3t:"काम के रिमाइंडर",f3d:"आज की सूची में हर खुराक टिक करें और रिमाइंडर कैलेंडर में जोड़ें।",tagline:"अपनी दवाओं को सेकंडों में समझें",tab_scan:"स्कैन",tab_meds:"मेरी दवाएँ",tab_today:"आज",drop:"दवा की स्ट्रिप या डिब्बे की फ़ोटो यहाँ छोड़ें, या बटन उपयोग करें।",camera:"फ़ोटो लें",choose:"फ़ोटो चुनें",sample:"नमूना देखें",loading:"पैकेट पढ़ा जा रहा है...",err:"कुछ गड़बड़ हो गई।",net:"सर्वर तक नहीं पहुँचा जा सका। अपना कनेक्शन जाँचकर दोबारा कोशिश करें।",notread:"पैकेट पढ़ा नहीं जा सका। कृपया अच्छी रोशनी में साफ़ फ़ोटो दोबारा लें।",lowconf:"इस पैकेट की कुछ लिखावट पढ़ने में कठिन थी। कृपया हर जानकारी पैकेट से मिलाएँ या फ़ार्मासिस्ट से पूछें।",generic:"मुख्य घटक",purpose:"किसलिए",how:"कैसे लें",expiry:"समाप्ति तिथि",warnings:"सावधानियाँ",conf:"पढ़ने की विश्वसनीयता",morning:"सुबह",afternoon:"दोपहर",evening:"शाम",night:"रात",high:"उच्च",medium:"मध्यम",moderate:"मध्यम",low:"कम",expired:"समाप्त",soon:"जल्द समाप्त",ok:"मान्य",save:"मेरी दवाओं में सहेजें",saved:"सहेजी गई",remove:"हटाएँ",listen:"सुनें",stop:"रोकें",ask:"सवाल पूछें",askph:"जैसे: क्या इसे खाने के बाद ले सकते हैं?",send:"पूछें",speak:"बोलें",listening:"सुन रहे हैं...",ics:"रिमाइंडर (कैलेंडर फ़ाइल)",print:"सारांश प्रिंट करें",nosched:"इनमें से किसी दवा का समय पैकेट पर नहीं छपा है।",mymeds:"मेरी दवाएँ",none:"अभी कोई दवा सहेजी नहीं गई है। स्ट्रिप स्कैन करके सहेजें।",check:"आपसी असर जाँचें",checking:"जाँच हो रही है...",nointer:"इन दवाओं के बीच कोई ज्ञात आपसी असर नहीं मिला। इसका मतलब पूरी सुरक्षा की गारंटी नहीं है; अपने फ़ार्मासिस्ट से पुष्टि करें।",needtwo:"आपसी असर जाँचने के लिए कम से कम दो अलग दवाएँ सहेजें।",docq:"डॉक्टर के लिए सवाल",docqt:"अपने डॉक्टर या फ़ार्मासिस्ट से पूछने के सवाल",share:"WhatsApp पर भेजें",copy:"समय-सारणी कॉपी करें",copied:"क्लिपबोर्ड पर कॉपी हो गया",today:"आज की खुराकें",nodoses:"जिन दवाओं का समय छपा है उन्हें सहेजें, तब आज की खुराकें यहाँ दिखेंगी।",progress:"{b} में से {a} खुराकें ली गईं",demo:"यह नमूना परिणाम है क्योंकि AI सेवा चालू नहीं है या आपने नमूना चुना है।",disclaimer:"यह टूल केवल पैकेट पर छपी जानकारी समझाता है। यह चिकित्सकीय सलाह नहीं है। हमेशा अपने डॉक्टर या फ़ार्मासिस्ट के निर्देश मानें।"}
+};
+const SLOTS=["morning","afternoon","evening","night"];
+const HOURS={morning:8,afternoon:14,evening:18,night:21};
+const JSON_H={"Content-Type":"application/json"};
+const $=id=>document.getElementById(id);
+function pref(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+const LANG_NAMES={en:"English",hi:"हिन्दी",mr:"मराठी",ml:"മലയാളം",ta:"தமிழ்",te:"తెలుగు",bn:"বাংলা"};
+const VOICE={en:"en-IN",hi:"hi-IN",mr:"mr-IN",ml:"ml-IN",ta:"ta-IN",te:"te-IN",bn:"bn-IN"};
+let lang=pref("pilldecode.lang");
+if(!LANG_NAMES[lang])lang=(navigator.language||"").toLowerCase().startsWith("hi")?"hi":"en";
+let size=parseInt(pref("pilldecode.size"),10)||17;
+let seq=0,lastTask=null,previewUrl=null,current=null,lastQuestions=null;
+const t=k=>(T[lang]&&T[lang][k])||T.en[k]||k;
+function el(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
+function row(c,label,value){if(!value)return;const d=el("div",undefined,"f");d.append(el("small",label),el("span",value));c.append(d)}
+function setStatus(msg,isError){const s=$("status");s.textContent=msg;s.className=isError?"error":""}
+function toast(m){setStatus(m);setTimeout(()=>{if($("status").textContent===m)setStatus("")},3000)}
+const mid=m=>m.name+"|"+m.strength;
+const title=m=>m.strength?m.name+" "+m.strength:m.name;
+function uniq(list){const out=[];list.forEach(x=>{if(x&&!out.some(y=>y.toLowerCase()===x.toLowerCase()))out.push(x)});return out}
+function load(){try{const j=JSON.parse(localStorage.getItem("pilldecode.saved"));return Array.isArray(j)?j.filter(m=>m&&typeof m.name==="string").map(m=>({...m,strength:m.strength||"",timing:Array.isArray(m.timing)?m.timing.filter(s=>SLOTS.includes(s)):[],warnings:Array.isArray(m.warnings)?m.warnings:[],confidence:m.confidence||"medium"})):[]}catch(e){return[]}}
+function persist(){try{localStorage.setItem("pilldecode.saved",JSON.stringify(store))}catch(e){}}
+let store=load();
+function dayKey(){const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function loadTaken(){try{const j=JSON.parse(localStorage.getItem("pilldecode.taken"));return j&&j.day===dayKey()&&Array.isArray(j.ids)?j.ids:[]}catch(e){return[]}}
+function saveTaken(ids){try{localStorage.setItem("pilldecode.taken",JSON.stringify({day:dayKey(),ids}))}catch(e){}}
+function expiryState(s){
+const m=/(?:(\d{1,2})[\/.\-])?(\d{1,2})[\/.\-](\d{2,4})/.exec(s||"");
+if(!m)return null;
+let y=+m[3];if(y<100)y+=2000;
+const mo=+m[2];if(mo<1||mo>12)return null;
+const days=(new Date(y,mo,0,23,59,59)-new Date())/864e5;
+return days<0?"expired":days<60?"soon":"ok"
+}
+async function api(url,opts){
+const ctl=new AbortController();
+const to=setTimeout(()=>ctl.abort(),60000);
+try{const r=await fetch(url,{...opts,signal:ctl.signal});
+const j=await r.json().catch(()=>({}));
+if(!r.ok)throw new Error(typeof j.detail==="string"?j.detail:t("err"));
+return j}
+catch(e){throw new Error(e.name==="AbortError"||e instanceof TypeError?t("net"):e.message)}
+finally{clearTimeout(to)}
+}
+const post=(url,body)=>api(url,{method:"POST",headers:JSON_H,body:JSON.stringify(body)});
+async function clean(file){
+let bmp;
+try{bmp=await createImageBitmap(file)}catch(e){throw new Error(t("imgfail"))}
+const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+const c=document.createElement("canvas");
+c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));
+const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);
+const blob=await new Promise(r=>c.toBlob(r,"image/jpeg",0.88));
+if(!blob)throw new Error(t("imgfail"));
+return blob
+}
+function skeleton(){const w=el("div");w.append(el("div",undefined,"skel"),el("div",undefined,"skel"));return w}
+async function run(task){
+const id=++seq;lastTask=task;
+if(window.speechSynthesis)speechSynthesis.cancel();
+$("intro").hidden=true;$("out").replaceChildren(skeleton());setStatus(t("loading"));
+try{const d=await task();if(id!==seq)return;current=d;setStatus("");render(d)}
+catch(e){if(id!==seq)return;$("out").replaceChildren();setStatus(e.message,true)}
+}
+function analyzeFile(file){
+if(!file)return;
+if(previewUrl)URL.revokeObjectURL(previewUrl);
+previewUrl=URL.createObjectURL(file);
+$("preview").src=previewUrl;$("preview").hidden=false;
+run(async()=>{const img=await clean(file);const f=new FormData();f.append("image",img,"strip.jpg");f.append("language",lang);return api("/api/analyze",{method:"POST",body:f})})
+}
+function save(m){
+if(!store.some(x=>mid(x)===mid(m))){store.push(JSON.parse(JSON.stringify(m)));if(store.length>20)store.shift();persist()}
+renderSaved();toast(dupes().some(d=>d.a===title(m)||d.b===title(m))?t("dupnote"):t("saved"))
+}
+function speak(m,btn){
+const s=window.speechSynthesis;
+if(!s)return;
+if(s.speaking){s.cancel();btn.textContent=t("listen");return}
+const text=[m.name,m.strength,m.purpose,m.how_to_take,m.timing.map(x=>t(x)).join(", "),...m.warnings].filter(Boolean).join(". ");
+const u=new SpeechSynthesisUtterance(text);
+u.lang=VOICE[lang];
+u.onend=()=>{btn.textContent=t("listen")};
+btn.textContent=t("stop");
+s.speak(u)
+}
+function askForm(m){
+const d=el("details");
+d.append(el("summary",t("ask")));
+const w=el("div",undefined,"ask");
+const i=el("input");i.placeholder=t("askph");i.maxLength=300;i.setAttribute("aria-label",t("ask"));
+const b=el("button",t("send"),"alt");
+const a=el("p",undefined,"muted");
+const go=async()=>{
+if(i.value.trim().length<3)return;
+a.textContent=t("loading");b.disabled=true;
+try{const j=await post("/api/ask",{medicine:m.generic_name||m.name,question:i.value.trim(),context:[m.name,m.strength,m.purpose,m.how_to_take].filter(Boolean).join("; ").slice(0,1400),language:lang});a.textContent=j.answer}
+catch(e){a.textContent=e.message}
+b.disabled=false
+};
+b.onclick=go;
+i.onkeydown=e=>{if(e.key==="Enter")go()};
+w.append(i,b);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){const mic=el("button",t("speak"),"alt");
+mic.onclick=()=>{try{const r=new SR();r.lang=VOICE[lang];r.onresult=e=>{i.value=e.results[0][0].transcript};r.onend=()=>{mic.textContent=t("speak")};r.onerror=()=>{mic.textContent=t("speak")};mic.textContent=t("listening");r.start()}catch(e){mic.textContent=t("speak")}};
+w.append(mic)}
+w.append(a);d.append(w);return d
+}
+function card(m){
+const c=el("article",undefined,"card");
+const head=el("div",undefined,"head");
+const h=el("h2",m.name);if(m.strength)h.append(el("span",m.strength,"str"));head.append(h);
+const pills=el("div",undefined,"pills");
+pills.append(el("span",t("conf")+": "+t(m.confidence),"pill "+m.confidence));
+if(m.edited)pills.append(el("span",t("edited"),"pill medium"));
+const es=expiryState(m.expiry);
+if(es)pills.append(el("span",t(es),"pill "+es));
+head.append(pills);c.append(head);
+row(c,t("generic"),m.generic_name);
+row(c,t("purpose"),m.purpose);
+row(c,t("how"),m.how_to_take);
+if(m.timing.length){const dy=el("div",undefined,"day");SLOTS.forEach(s=>dy.append(el("span",t(s),m.timing.includes(s)?"on":undefined)));c.append(dy)}
+row(c,t("expiry"),m.expiry);
+if(m.warnings.length){const u=el("ul");m.warnings.forEach(w=>u.append(el("li",w)));c.append(el("h3",t("warnings")),u)}
+const bar=el("div",undefined,"bar");
+const sv=el("button",store.some(x=>mid(x)===mid(m))?t("saved"):t("save"),"alt");
+sv.onclick=()=>{save(m);sv.textContent=t("saved");sv.disabled=true};
+if(store.some(x=>mid(x)===mid(m)))sv.disabled=true;
+bar.append(sv);
+const ed=el("button",t("edit"),"alt");
+ed.onclick=()=>{if(c.querySelector(".edit"))return;c.append(editForm(m,ok=>{if(ok)render(current);else c.querySelector(".edit").remove()}))};
+bar.append(ed);
+if(window.speechSynthesis){const ls=el("button",t("listen"),"alt");ls.onclick=()=>speak(m,ls);bar.append(ls)}
+c.append(bar,askForm(m));
+return c
+}
+function render(d){
+const out=$("out");out.replaceChildren();
+if(!d.readable||!d.medicines.length){out.append(el("p",d.note||t("notread"),"banner warn"));return}
+out.append(el("p",t("reviewhint"),"banner hint"));
+if(d.medicines.some(m=>m.confidence==="low"))out.append(el("p",t("lowconf"),"banner warn"));
+d.medicines.forEach(m=>out.append(card(m)));
+if(d.note)out.append(el("p",d.note,"muted"));
+const bar=el("div",undefined,"actions");
+if(d.medicines.some(m=>m.timing.length)){const b=el("button",t("ics"));b.onclick=()=>downloadIcs(d.medicines);bar.append(b)}
+const pr=el("button",t("print"),"alt");pr.onclick=()=>window.print();bar.append(pr);
+out.append(bar);
+if(d.source==="demo")out.append(el("p",t("demo"),"muted"))
+}
+function downloadIcs(list){
+const now=new Date(),p=n=>String(n).padStart(2,"0");
+const day=""+now.getFullYear()+p(now.getMonth()+1)+p(now.getDate());
+const stamp=now.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
+const ev=[];
+list.forEach((m,i)=>m.timing.forEach((s,j)=>ev.push(["BEGIN:VEVENT","UID:"+i+"-"+j+"-"+Date.now()+"@pilldecode","DTSTAMP:"+stamp,"DTSTART:"+day+"T"+p(HOURS[s])+"0000","DURATION:PT15M","RRULE:FREQ=DAILY;COUNT=7","SUMMARY:"+title(m).replace(/[,;\r\n]/g," "),"END:VEVENT"].join("\r\n"))));
+if(!ev.length){toast(t("nosched"));return}
+const body=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//PillDecode//EN",...ev,"END:VCALENDAR"].join("\r\n");
+const a=el("a");a.href=URL.createObjectURL(new Blob([body],{type:"text/calendar"}));a.download="pilldecode-reminders.ics";a.click();
+setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function scheduleText(){
+const lines=[t("today")];
+SLOTS.forEach(s=>{const items=store.filter(m=>m.timing.includes(s)).map(title);if(items.length)lines.push(t(s)+": "+items.join(", "))});
+return lines.join("\n")
+}
+async function checkInter(box){
+box.replaceChildren();
+const names=uniq(store.map(m=>m.generic_name||m.name));
+if(names.length<2){box.append(el("p",t("needtwo"),"muted"));return}
+box.append(el("p",t("checking"),"muted"));
+try{const j=await post("/api/interactions",{names,language:lang});
+box.replaceChildren();
+if(!j.interactions.length)box.append(el("p",t("nointer"),"muted"));
+j.interactions.forEach(x=>{const c=el("div",undefined,"card");const h=el("div",undefined,"head");h.append(el("h3",x.medicines.join(" + ")),el("span",t(x.severity),"pill "+(x.severity==="high"?"low":x.severity==="moderate"?"medium":"high")));c.append(h,el("p",x.message));box.append(c)});
+if(j.note)box.append(el("p",j.note,"muted"))}
+catch(e){box.replaceChildren(el("p",e.message,"banner warn"))}
+}
+async function doctorQuestions(box){
+box.replaceChildren();
+const names=uniq(store.map(m=>m.generic_name||m.name));
+if(!names.length)return;
+box.append(el("p",t("checking"),"muted"));
+try{const j=await post("/api/questions",{names,language:lang});
+lastQuestions=j.questions;box.replaceChildren(el("h3",t("docqt")));
+const ol=el("ol",undefined,"q");j.questions.forEach(q=>ol.append(el("li",q)));box.append(ol)}
+catch(e){box.replaceChildren(el("p",e.message,"banner warn"))}
+}
+const SALTS=/\b(hydrochloride|hcl|sodium|potassium|calcium|magnesium|sulphate|sulfate|maleate|tartrate|besylate|succinate|phosphate|acetate|mesylate|dihydrate|trihydrate|monohydrate|anhydrous|ip|bp|usp)\b/g;
+function ingredientsOf(m){
+const raw=Array.isArray(m.ingredients)&&m.ingredients.length?m.ingredients:String(m.generic_name||m.name).split(/[+\/,&]|\band\b|\bwith\b/i);
+return uniq(raw.map(x=>String(x).toLowerCase().replace(/\(.*?\)/g," ").replace(/[\d.]+\s*(mg|mcg|g|ml|iu|%)?/g," ").replace(SALTS," ").replace(/[^a-z\u0900-\u0d7f ]/g," ").replace(/\s+/g," ").trim()).filter(x=>x.length>2))
+}
+function dupes(){
+const out=[];
+for(let i=0;i<store.length;i++)for(let j=i+1;j<store.length;j++){
+const b=ingredientsOf(store[j]);
+const shared=ingredientsOf(store[i]).filter(x=>b.includes(x));
+if(shared.length)out.push({a:title(store[i]),b:title(store[j]),shared:shared.join(", ")})}
+return out
+}
+const dupText=d=>t("dupwarn").replace("{a}",d.a).replace("{b}",d.b).replace("{c}",d.shared);
+const perDay=m=>m.timing.length||m.times_per_day||0;
+function refill(m){
+const w=el("div",undefined,"refill");
+const i=el("input");i.type="number";i.min="0";i.max="999";i.inputMode="numeric";
+i.value=typeof m.left==="number"?m.left:"";i.placeholder=t("leftlabel");i.setAttribute("aria-label",t("leftlabel"));
+const b=el("button",t("leftsave"),"alt");
+const note=el("span");
+const show=()=>{
+note.className="muted";
+if(typeof m.left!=="number"){note.textContent=t("noleft");return}
+const d=perDay(m);
+if(!d){note.textContent=t("setsched");return}
+const days=Math.floor(m.left/d);
+note.textContent=t("daysleft").replace("{a}",days);
+if(days<=5){note.className="pill low";note.textContent=t("refillsoon")+": "+note.textContent}
+};
+b.onclick=()=>{const v=parseInt(i.value,10);m.left=Number.isFinite(v)&&v>=0?Math.min(v,999):undefined;persist();show()};
+show();w.append(i,b,note);return w
+}
+function editForm(m,done){
+const f=el("form",undefined,"edit");
+const field=(label,key,max)=>{const w=el("label",undefined,"ef");w.append(el("span",label));const i=el("input");i.value=m[key]||"";i.maxLength=max;w.append(i);f.append(w);return i};
+const n=field(t("f_name"),"name",120),s=field(t("f_strength"),"strength",40),e=field(t("f_expiry"),"expiry",20),h=field(t("f_how"),"how_to_take",300);
+const slots=el("div",undefined,"slots");
+const boxes=SLOTS.map(sl=>{const w=el("label",undefined,"slot");const c=el("input");c.type="checkbox";c.checked=m.timing.includes(sl);w.append(c,el("span",t(sl)));slots.append(w);return c});
+f.append(el("div",t("f_when"),"muted"),slots);
+const ok=el("button",t("editsave"));ok.type="submit";
+const no=el("button",t("editcancel"),"alt");no.type="button";no.onclick=()=>done(false);
+const bar=el("div",undefined,"bar");bar.append(ok,no);f.append(bar);
+f.onsubmit=ev=>{ev.preventDefault();
+if(!n.value.trim())return;
+m.name=n.value.trim();m.strength=s.value.trim();m.expiry=e.value.trim();m.how_to_take=h.value.trim();
+m.timing=SLOTS.filter((sl,i)=>boxes[i].checked);m.times_per_day=m.timing.length;m.edited=true;done(true)};
+return f
+}
+function buildSheet(){
+const sh=$("sheet");sh.replaceChildren();
+sh.append(el("h1",t("sheet_title")),el("p",t("sheet_date")+": "+new Date().toLocaleDateString(VOICE[lang])));
+const tb=el("table");
+const hr=el("tr");[t("f_name"),t("purpose"),t("how"),t("f_when")].forEach(x=>hr.append(el("th",x)));tb.append(hr);
+store.forEach(m=>{const r=el("tr");[title(m),m.purpose||"",m.how_to_take||"",m.timing.map(x=>t(x)).join(", ")].forEach(x=>r.append(el("td",x)));tb.append(r)});
+sh.append(tb);
+dupes().forEach(d=>sh.append(el("p",dupText(d),"sheet-warn")));
+if(lastQuestions&&lastQuestions.length){sh.append(el("h2",t("sheet_q")));const ol=el("ol");lastQuestions.forEach(q=>ol.append(el("li",q)));sh.append(ol)}
+sh.append(el("p",t("sheet_note"),"sheet-note"))
+}
+async function doctorSheet(){
+if(!store.length)return;
+setStatus(t("loading"));
+try{lastQuestions=(await post("/api/questions",{names:uniq(store.map(m=>m.generic_name||m.name)),language:lang})).questions}catch(e){lastQuestions=lastQuestions||[]}
+setStatus("");
+buildSheet();document.body.classList.add("sheet-mode");window.print()
+}
+window.addEventListener("afterprint",()=>document.body.classList.remove("sheet-mode"));
+const UI_VERSION=Object.keys(T.en).length+":"+JSON.stringify(T.en).length;
+async function loadUi(l){
+if(l==="en"||T[l])return;
+const key="pilldecode.ui."+l;
+try{const c=JSON.parse(pref(key));if(c&&c.v===UI_VERSION&&c.s){T[l]=c.s;setStatus("");return}}catch(e){}
+try{const j=await post("/api/ui",{language:l,strings:T.en});T[l]=j.strings;pref(key,JSON.stringify({v:UI_VERSION,s:j.strings}));setStatus("")}
+catch(e){toast(e.message)}
+}
+function renderSaved(){
+const s=$("p-meds");s.replaceChildren();
+s.append(el("h2",t("mymeds")));
+dupes().forEach(d=>s.append(el("p",dupText(d),"banner warn")));
+if(!store.length){s.append(el("p",t("none"),"muted"));return}
+store.forEach((m,i)=>{
+const r=el("div",undefined,"item");
+const info=el("div",undefined,"info");info.append(el("strong",title(m)));
+if(m.timing.length)info.append(el("div",m.timing.map(x=>t(x)).join(", "),"muted"));
+info.append(refill(m));
+const acts=el("div",undefined,"bar");
+const ed=el("button",t("edit"),"alt");
+ed.onclick=()=>{if(r.querySelector(".edit"))return;r.append(editForm(m,ok=>{if(ok){persist();renderSaved();renderToday()}else r.querySelector(".edit").remove()}))};
+const b=el("button",t("remove"),"alt");
+b.onclick=()=>{store.splice(i,1);persist();renderSaved();renderToday()};
+acts.append(ed,b);
+r.append(info,acts);s.append(r)});
+const res=el("div");
+const tools=el("div",undefined,"tools");
+const mk=(label,fn,alt)=>{const b=el("button",label,alt?"alt":undefined);b.onclick=fn;tools.append(b)};
+mk(t("check"),()=>checkInter(res));
+mk(t("docq"),()=>doctorQuestions(res),true);
+mk(t("docvisit"),doctorSheet,true);
+mk(t("ics"),()=>downloadIcs(store),true);
+mk(t("share"),()=>window.open("https://wa.me/?text="+encodeURIComponent(scheduleText()),"_blank","noopener"),true);
+mk(t("copy"),()=>{if(!navigator.clipboard)return toast(t("err"));navigator.clipboard.writeText(scheduleText()).then(()=>toast(t("copied")),()=>toast(t("err")))},true);
+s.append(tools,res)
+}
+function renderToday(){
+const box=$("p-today");box.replaceChildren();
+box.append(el("h2",t("today")));
+const doses=[];
+SLOTS.forEach(s=>store.forEach(m=>{if(m.timing.includes(s))doses.push({s,m,id:s+"|"+mid(m)})}));
+if(!doses.length){box.append(el("p",t("nodoses"),"muted"));return}
+let taken=loadTaken().filter(id=>doses.some(d=>d.id===id));
+const bar=el("div",undefined,"progress");const fill=el("span");bar.append(fill);
+const info=el("p",undefined,"muted");
+const update=()=>{fill.style.width=Math.round(taken.length/doses.length*100)+"%";info.textContent=t("progress").replace("{a}",taken.length).replace("{b}",doses.length)};
+box.append(bar,info);
+SLOTS.forEach(s=>{
+const group=doses.filter(d=>d.s===s);
+if(!group.length)return;
+box.append(el("h3",t(s)));
+group.forEach(d=>{
+const r=el("label",undefined,"dose");
+const cb=el("input");cb.type="checkbox";cb.checked=taken.includes(d.id);
+cb.onchange=()=>{taken=cb.checked?[...taken,d.id]:taken.filter(x=>x!==d.id);saveTaken(taken);if(typeof d.m.left==="number"){d.m.left=Math.max(0,d.m.left+(cb.checked?-1:1));persist()}update()};
+r.append(cb,el("span",title(d.m)));box.append(r)})});
+update()
+}
+function showTab(n){
+["scan","meds","today"].forEach(k=>{$("p-"+k).hidden=k!==n;$("t-"+k).setAttribute("aria-selected",k===n)});
+if(n==="meds")renderSaved();
+if(n==="today")renderToday()
+}
+function applyLang(){
+document.documentElement.lang=lang;
+document.querySelectorAll("[data-t]").forEach(n=>{n.textContent=t(n.dataset.t)});
+$("lang").value=lang;
+renderSaved();renderToday()
+}
+async function setLang(l){if(l===lang)return;lang=l;pref("pilldecode.lang",l);if(l!=="en"&&!T[l]){setStatus(t("uitrans"));await loadUi(l)}applyLang();if(lastTask)run(lastTask)}
+function setSize(d){size=Math.min(26,Math.max(14,size+d));document.documentElement.style.fontSize=size+"px";pref("pilldecode.size",String(size))}
+const sel=$("lang");
+Object.keys(LANG_NAMES).forEach(k=>{const o=el("option",LANG_NAMES[k]);o.value=k;sel.append(o)});
+sel.onchange=()=>setLang(sel.value);
+$("sm").onclick=()=>setSize(-2);
+$("lg").onclick=()=>setSize(2);
+["scan","meds","today"].forEach(k=>{$("t-"+k).onclick=()=>showTab(k)});
+$("cam").onchange=e=>{analyzeFile(e.target.files[0]);e.target.value=""};
+$("pick").onchange=e=>{analyzeFile(e.target.files[0]);e.target.value=""};
+$("sample").onclick=()=>{$("preview").hidden=true;run(()=>api("/api/demo?language="+lang))};
+const drop=$("drop");
+["dragenter","dragover"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("image/"))analyzeFile(f)});
+document.documentElement.style.fontSize=size+"px";
+applyLang();
+showTab("scan");
+if(lang!=="en"&&!T[lang])loadUi(lang).then(applyLang);
+</script>
+</body>
+</html>
